@@ -32,7 +32,7 @@ PanelWindow {
 
         radius: 24
 
-        color: "#9923233a"   // Theme.backgroundAlt at 20% opacity
+        color: "#9923233a"
 
         border.width: 1
         border.color: Theme.accentStrong
@@ -59,8 +59,8 @@ PanelWindow {
 
                 command: [
                     "/run/current-system/sw/bin/hyprctl",
-                    "dispatch",
-                    "exit"
+                    "eval",
+                    "hl.dispatch(hl.dsp.exit())"
                 ]
             }
 

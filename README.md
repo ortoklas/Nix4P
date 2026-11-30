@@ -2,10 +2,7 @@
 
 > A simple Hyprland + Quickshell starting point for NixOS using Home Manager.
 
-
 ![Nix4P Screenshot](assets/screenshot.png)
-
----
 
 ---
 
@@ -23,17 +20,18 @@ Whether this is your first Hyprland installation or you're simply looking for id
 
 # Features
 
-* Hyprland desktop configuration
-* Quickshell top bar
-* Wallpaper-based color customization
-* Kitty terminal setup
-* Custom keyboard shortcuts
-* Built-in keybind cheat sheet
-* Wayland screenshot workflow
-* Wallpaper management through Home Manager and Waypaper
-* Radio integration
-* Elephant service integration
-* Easy Home Manager customization
+- Hyprland desktop configuration using Lua
+- Quickshell top bar and panels
+- Wallpaper-based color customization
+- Kitty terminal setup
+- Custom keyboard shortcuts
+- Built-in keyboard shortcut cheat sheet
+- Wayland screenshot workflow
+- Wallpaper management through Home Manager and Waypaper
+- Radio integration
+- Elephant service integration
+- Floating window grid toggle
+- Easy Home Manager customization
 
 ---
 
@@ -45,10 +43,10 @@ Nix4P is a **Home Manager configuration for NixOS**.
 
 You'll need:
 
-* NixOS
-* Home Manager
-* Git
-* An internet connection
+- NixOS
+- Home Manager
+- Git
+- An internet connection
 
 If you don't already have Home Manager installed, complete that first before using this repository.
 
@@ -98,7 +96,7 @@ Edit:
 home.nix
 ```
 
-Example:
+Update these values:
 
 ```nix
 home.username = "your-user";
@@ -113,7 +111,7 @@ users.users.your-user = {
 };
 ```
 
-A mismatch between these values can cause Home Manager to build successfully but apply the configuration to the wrong user.
+A mismatch between these values can cause Home Manager to apply the configuration to the wrong user.
 
 ---
 
@@ -125,8 +123,6 @@ Clone Nix4P:
 
 ```bash
 cd ~/.config
-
-rm -rf ~/.config/home-manager
 
 git clone https://github.com/ortoklas/Nix4P.git ~/.config/home-manager
 
@@ -151,9 +147,9 @@ Nix4P is primarily a **Home Manager** configuration.
 
 A reference `configuration.nix` is included in the `reference/` directory.
 
-It shows the NixOS system configuration used during testing and provides an example of the system-level setup that works well with Nix4P.
+It shows an example of the NixOS system-level setup used during testing and provides a reference for configuring a system to work with Nix4P.
 
-It is provided as a reference and backup, and is **not required** to use Nix4P.
+It is provided for reference and backup, and is **not required** to use Nix4P.
 
 ---
 
@@ -163,7 +159,16 @@ It is provided as a reference and backup, and is **not required** to use Nix4P.
 .
 ├── home.nix
 ├── modules/
+│   ├── hyprland.nix
+│   ├── hyprland.lua
+│   ├── keybindings.nix
+│   ├── bindings.lua
+│   └── ...
 ├── quickshell/
+│   ├── panels/
+│   ├── theme/
+│   ├── widgets/
+│   └── shell.qml
 ├── scripts/
 ├── radio/
 ├── reference/
@@ -177,17 +182,35 @@ It is provided as a reference and backup, and is **not required** to use Nix4P.
 
 # Where Do I Edit Things?
 
-| I want to...               | Edit this file                 |
-| -------------------------- | ------------------------------ |
-| Install or remove packages | `modules/packages.nix`         |
-| Configure Hyprland         | `modules/hyprland.nix`         |
-| Change keyboard shortcuts  | `modules/keybindings.nix`      |
-| Configure Kitty            | `modules/kitty.nix`            |
-| Change fonts               | `modules/fonts.nix`            |
-| Customize the top bar      | `quickshell/panels/TopBar.qml` |
-| Modify widgets             | `quickshell/widgets/`          |
-| Change colors              | `quickshell/theme/`            |
-| Add wallpapers             | `wallpapers/`                  |
+| I want to... | Edit this file |
+|---|---|
+| Install or remove packages | `modules/packages.nix` |
+| Configure Hyprland | `modules/hyprland.lua` |
+| Change keyboard shortcuts | `modules/bindings.lua` |
+| Configure Kitty | `modules/kitty.nix` |
+| Change fonts | `modules/fonts.nix` |
+| Customize the top bar | `quickshell/panels/TopBar.qml` |
+| Modify widgets | `quickshell/widgets/` |
+| Change colors | `quickshell/theme/` |
+| Edit the keyboard shortcut cheat sheet | `quickshell/panels/KeybindsPanel.qml` |
+| Add wallpapers | `wallpapers/` |
+| Modify helper scripts | `scripts/` |
+
+## A Note About Hyprland Lua
+
+Nix4P uses Hyprland's Lua configuration through Home Manager.
+
+There are two integration files:
+
+- `modules/hyprland.nix` enables Hyprland and loads the Lua configuration.
+- `modules/keybindings.nix` registers the Lua bindings file.
+
+The actual settings and shortcuts are written in:
+
+- `modules/hyprland.lua`
+- `modules/bindings.lua`
+
+**Edit the Lua source files, not the generated configuration files** under `~/.config/hypr/`.
 
 ---
 
@@ -202,6 +225,12 @@ home-manager switch
 Most Home Manager changes will be applied after rebuilding.
 
 Some graphical components, such as Quickshell, may require a restart.
+
+Nix4P includes a Quickshell reload script:
+
+```bash
+~/.config/home-manager/scripts/quickshell-reload.sh
+```
 
 ---
 
@@ -226,25 +255,41 @@ home-manager switch
 
 If something does not work after installation, check:
 
-* Your username in `home.nix` matches your actual user.
-* Your NixOS and Home Manager versions are compatible.
-* Your channels are updated.
-* You rebuilt Home Manager after making changes.
-* You are using the correct branch (`main`) when cloning the repository.
+- Your username in `home.nix` matches your actual user.
+- Your NixOS and Home Manager versions are compatible.
+- Your channels are updated.
+- You rebuilt Home Manager after making changes.
+- You are using the intended branch when cloning or updating the repository.
 
-For Quickshell changes, restart Quickshell or use the reload shortcut from the built-in keybind cheat sheet.
+For Quickshell changes, restart Quickshell or use the reload script.
+
+For Hyprland configuration changes, reload Hyprland:
+
+```bash
+hyprctl reload
+```
 
 ---
 
 # Keyboard Shortcuts
 
-A selection of commonly used shortcuts is included in the built-in cheat sheet.
+Nix4P includes a built-in keyboard shortcut cheat sheet accessible from the Quickshell interface.
 
-The complete list is located in:
+The panel lists commonly used shortcuts for applications, window management, workspaces, and system actions.
+
+The displayed cheat sheet is located in:
 
 ```text
-modules/keybindings.nix
+quickshell/panels/KeybindsPanel.qml
 ```
+
+The actual keyboard bindings are defined in:
+
+```text
+modules/bindings.lua
+```
+
+If you change a shortcut, remember to update the cheat sheet as well.
 
 ---
 
@@ -256,11 +301,11 @@ Start small.
 
 Try changing:
 
-* your wallpaper
-* a keyboard shortcut
-* your terminal settings
-* the Quickshell top bar
-* installed packages
+- Your wallpaper
+- A keyboard shortcut
+- Your terminal settings
+- The Quickshell top bar
+- Installed packages
 
 After each change:
 
@@ -298,9 +343,9 @@ Have fun.
 
 A sincere thank you to the developers and communities behind:
 
-* NixOS
-* Home Manager
-* Hyprland
-* Quickshell
+- NixOS
+- Home Manager
+- Hyprland
+- Quickshell
 
 Their work made this project possible.

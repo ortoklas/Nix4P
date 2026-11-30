@@ -8,14 +8,13 @@
       font_family = "Geist Mono NF";
       font_size = 11;
 
-     #background = "#2b2b44";
       background = "#1b1b2b";
-     #background = "#1e1e1e";
       foreground = "#ffffff";
-
       background_opacity = "0.85";
 
       allow_remote_control = "yes";
+
+      remember_window_size = "no";
 
       tab_bar_style = "fade";
       tab_fade = "1";
