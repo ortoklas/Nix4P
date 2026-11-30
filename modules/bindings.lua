@@ -40,3 +40,4 @@ hl.bind(mainMod .. " + SHIFT + down", hl.dsp.exec_cmd("hyprctl dispatch movewind
 -- Mouse window controls
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/home-manager/scripts/window-grid-toggle.sh"))
