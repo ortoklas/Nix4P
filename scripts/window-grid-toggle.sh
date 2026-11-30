@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -15,8 +16,8 @@ all_floating=$(jq -r 'all(.[]; .floating == true)' <<< "$clients")
 if [[ "$all_floating" == "true" ]]; then
     # Return all windows to tiling
     while IFS= read -r address; do
-        hyprctl dispatch focuswindow "address:$address" >/dev/null
-        hyprctl dispatch togglefloating >/dev/null
+        hyprctl dispatch "hl.dsp.focus({ window = 'address:$address' })" >/dev/null
+        hyprctl dispatch "hl.dsp.window.float({ window = 'address:$address', action = 'toggle' })" >/dev/null
     done < <(jq -r '.[].address' <<< "$clients")
 
     exit 0
@@ -40,8 +41,8 @@ cell_height=$(awk -v h="$monitor_height" -v r="$rows" -v g="$gap" -v m="$margin"
 
 # Float only the currently tiled windows
 while IFS= read -r address; do
-    hyprctl dispatch focuswindow "address:$address" >/dev/null
-    hyprctl dispatch togglefloating >/dev/null
+    hyprctl dispatch "hl.dsp.focus({ window = 'address:$address' })" >/dev/null
+    hyprctl dispatch "hl.dsp.window.float({ window = 'address:$address', action = 'toggle' })" >/dev/null
 done < <(jq -r '.[] | select(.floating == false) | .address' <<< "$clients")
 
 # Arrange all workspace windows into a grid
@@ -58,7 +59,7 @@ awk -v cols="$cols" -v cw="$cell_width" -v ch="$cell_height" \
     print $0 "|" x "|" y
 }' |
 while IFS='|' read -r address x y; do
-    hyprctl dispatch focuswindow "address:$address" >/dev/null
-    hyprctl dispatch resizeactive exact "$cell_width" "$cell_height" >/dev/null
-    hyprctl dispatch moveactive exact "$x" "$y" >/dev/null
+    hyprctl dispatch "hl.dsp.focus({ window = 'address:$address' })" >/dev/null
+    hyprctl dispatch "hl.dsp.window.resize({ window = 'address:$address', x = '"$cell_width"', y = '"$cell_height"', relative = false })" >/dev/null
+    hyprctl dispatch "hl.dsp.window.move({ window = 'address:$address', x = '"$x"', y = '"$y"', relative = false })" >/dev/null
 done

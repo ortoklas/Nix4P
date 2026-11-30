@@ -86,7 +86,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
 
         onClicked: {
-            process.running = true
+            process.startDetached()
             PowerState.panelOpen = false
         }
     }
