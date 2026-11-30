@@ -10,79 +10,58 @@
 
 Nix4P is my personal Home Manager configuration that I'm sharing with the community.
 
-It was built as a clean starting point for anyone interested in trying **Hyprland** and **Quickshell** on **NixOS** without having to build everything from scratch.
+It was built as a clean starting point for anyone interested in trying **Hyprland** and **Quickshell** on NixOS.
 
-The goal isn't to provide hundreds of features or endless customization options. Instead, Nix4P focuses on providing a simple, organized configuration that is easy to understand, modify, and expand as you learn.
+The goal is to keep things simple, understandable, and easy to customize without turning the desktop into a complicated appliance.
 
-Whether this is your first Hyprland installation or you're simply looking for ideas, I hope this project gives you a solid foundation to build your own desktop.
-
----
-
-# Features
-
-- Hyprland desktop configuration using Lua
-- Quickshell top bar and panels
-- Wallpaper-based color customization
-- Kitty terminal setup
-- Custom keyboard shortcuts
-- Built-in keyboard shortcut cheat sheet
-- Wayland screenshot workflow
-- Wallpaper management through Home Manager and Waypaper
-- Radio integration
-- Elephant service integration
-- Floating window grid toggle
-- Easy Home Manager customization
-
----
-
-# Before You Begin
+Whether this is your first Hyprland installation or you're simply looking for ideas, Nix4P gives you a working starting point.
 
 Nix4P is a **Home Manager configuration for NixOS**.
-
-## Requirements
 
 You'll need:
 
 - NixOS
 - Home Manager
-- Git
-- An internet connection
-
-If you don't already have Home Manager installed, complete that first before using this repository.
+- Hyprland
+- A basic understanding of editing configuration files
 
 ---
 
-## Check Your Nix Versions
+# Before You Begin
 
-Nix4P has been tested on both stable and unstable NixOS channels.
+Nix4P uses NixOS channels rather than flakes.
 
-The important part is keeping **Nixpkgs** and **Home Manager** versions compatible.
+Choose matching NixOS and Home Manager channels.
 
-Check your current channels:
+### Stable
 
 ```bash
-nix-channel --list
+sudo nix-channel --add https://nixos.org/channels/nixos-26.05 nixos
+sudo nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz home-manager
 ```
 
-Example stable configuration:
+### Unstable
 
-```text
-nixpkgs       https://nixos.org/channels/nixos-26.05
-home-manager  https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz
+```bash
+sudo nix-channel --add https://nixos.org/channels/nixos-unstable nixos
+sudo nix-channel --add https://github.com/nix-community/home-manager/archive/master.tar.gz home-manager
 ```
 
-Example unstable configuration:
+After changing channels, update them.
 
-```text
-nixpkgs       https://nixos.org/channels/nixos-unstable
-home-manager  https://github.com/nix-community/home-manager/archive/master.tar.gz
+Update the system channels:
+
+```bash
+sudo nix-channel --update
 ```
 
-After changing channels, update them:
+Update your user channels:
 
 ```bash
 nix-channel --update
 ```
+
+Nix4P does not use flakes.
 
 ---
 
@@ -90,13 +69,7 @@ nix-channel --update
 
 Before building, make sure the username in Nix4P matches your system user.
 
-Edit:
-
-```text
-home.nix
-```
-
-Update these values:
+Edit `home.nix` and update these values:
 
 ```nix
 home.username = "your-user";
@@ -107,9 +80,13 @@ Your NixOS system configuration should use the same username:
 
 ```nix
 users.users.your-user = {
-  ...
+  isNormalUser = true;
+  description = "your-user";
+  extraGroups = [ "networkmanager" "wheel" ];
 };
 ```
+
+Replace the example username and description with your own.
 
 A mismatch between these values can cause Home Manager to apply the configuration to the wrong user.
 
@@ -117,21 +94,24 @@ A mismatch between these values can cause Home Manager to apply the configuratio
 
 # Installation
 
-If you already have an existing Home Manager configuration, make sure it is backed up before continuing.
-
 Clone Nix4P:
 
 ```bash
 cd ~/.config
-
 git clone https://github.com/ortoklas/Nix4P.git ~/.config/home-manager
+```
 
+Enter the configuration directory:
+
+```bash
 cd ~/.config/home-manager
 ```
 
-Edit `home.nix` and update the username if needed.
+Edit `home.nix` and change the username and home directory to match your system.
 
-Build and activate:
+If you already have a Home Manager configuration in this location, back it up before proceeding.
+
+Build and apply the configuration:
 
 ```bash
 home-manager switch
@@ -141,46 +121,94 @@ After the build finishes, log out and start a **Hyprland** session.
 
 ---
 
-# Reference Configuration
+# Reference NixOS Configuration
 
 Nix4P is primarily a **Home Manager** configuration.
 
-A reference `configuration.nix` is included in the `reference/` directory.
+A reference NixOS `configuration.nix` is included in the `reference/` directory.
 
-It shows an example of the NixOS system-level setup used during testing and provides a reference for configuring a system to work with Nix4P.
+It shows an example of the system-level setup used alongside Nix4P. It is provided as a reference and starting point, and is **not required** to use Nix4P.
 
-It is provided for reference and backup, and is **not required** to use Nix4P.
+The example includes:
+
+- SDDM display manager and HiDPI settings
+- Plasma 6 and Hyprland
+- AMD graphics configuration
+- Audio, networking, printing, and system services
+- System packages and ZSH
+
+## Using the Reference
+
+The reference file is an example, not a ready-to-use system configuration.
+
+1. Review `reference/configuration.nix`.
+2. Adapt the hostname, username, timezone, graphics driver, and packages to your system.
+3. Copy or merge the relevant settings into `/etc/nixos/configuration.nix`.
+4. Keep your own `hardware-configuration.nix` in `/etc/nixos/`.
+5. Review the configuration before rebuilding NixOS.
+
+The reference imports `./hardware-configuration.nix`, which should resolve to your local hardware configuration when used from `/etc/nixos/`.
+
+**Important:** The example enables the AMDGPU driver. Change `services.xserver.videoDrivers` to match your graphics hardware and NixOS setup. The SDDM settings and package selections may also need adapting.
+
+Do not overwrite your existing hardware configuration. Back up your current NixOS configuration before making changes.
+
+Most desktop customization in Nix4P lives in Home Manager. The system configuration and Home Manager configuration are maintained separately.
 
 ---
 
 # Repository Layout
 
 ```text
-.
-├── home.nix
+Nix4P/
+├── assets/
+│   ├── nixos.svg
+│   └── screenshot.png
+├── docs/
+│   └── PROJECT.md
 ├── modules/
-│   ├── hyprland.nix
-│   ├── hyprland.lua
-│   ├── keybindings.nix
 │   ├── bindings.lua
-│   └── ...
+│   ├── clipboard.nix
+│   ├── fastfetch.nix
+│   ├── fonts.nix
+│   ├── hyprland.lua
+│   ├── hyprland.nix
+│   ├── keybindings.nix
+│   ├── kitty.nix
+│   ├── packages.nix
+│   ├── quickshell.nix
+│   ├── swaync.nix
+│   └── waypaper.nix
 ├── quickshell/
 │   ├── panels/
 │   ├── theme/
 │   ├── widgets/
 │   └── shell.qml
-├── scripts/
 ├── radio/
+│   ├── radio.py
+│   ├── radio-status.py
+│   └── stations.txt
 ├── reference/
+│   └── configuration.nix
+├── scripts/
+│   ├── network-menu.sh
+│   ├── quickshell-reload.sh
+│   ├── radio-next
+│   ├── radio-prev
+│   ├── radio-toggle
+│   ├── update-theme.sh
+│   ├── wallpaper-picker.sh
+│   └── window-grid-toggle.sh
 ├── wallpapers/
-├── assets/
-├── docs/
+├── home.nix
 └── README.md
 ```
 
 ---
 
 # Where Do I Edit Things?
+
+Most customization happens inside the Home Manager configuration.
 
 | I want to... | Edit this file |
 |---|---|
@@ -190,60 +218,67 @@ It is provided for reference and backup, and is **not required** to use Nix4P.
 | Configure Kitty | `modules/kitty.nix` |
 | Change fonts | `modules/fonts.nix` |
 | Customize the top bar | `quickshell/panels/TopBar.qml` |
+| Modify panels | `quickshell/panels/` |
 | Modify widgets | `quickshell/widgets/` |
-| Change colors | `quickshell/theme/` |
+| Change colors and theme settings | `quickshell/theme/` |
 | Edit the keyboard shortcut cheat sheet | `quickshell/panels/KeybindsPanel.qml` |
 | Add wallpapers | `wallpapers/` |
 | Modify helper scripts | `scripts/` |
+| Configure radio stations | `radio/stations.txt` |
+| Change Home Manager imports and settings | `home.nix` |
+| View the example system configuration | `reference/configuration.nix` |
 
 ## A Note About Hyprland Lua
 
-Nix4P uses Hyprland's Lua configuration through Home Manager.
+Nix4P uses the Lua configuration interface for Hyprland.
 
-There are two integration files:
-
-- `modules/hyprland.nix` enables Hyprland and loads the Lua configuration.
-- `modules/keybindings.nix` registers the Lua bindings file.
-
-The actual settings and shortcuts are written in:
+The main configuration files are:
 
 - `modules/hyprland.lua`
 - `modules/bindings.lua`
 
-**Edit the Lua source files, not the generated configuration files** under `~/.config/hypr/`.
+Home Manager integration is handled by:
+
+- `modules/hyprland.nix`
+- `modules/keybindings.nix`
+
+Edit the source files in the repository rather than generated files under `~/.config/hypr/`.
 
 ---
 
 # Applying Changes
 
-After editing configuration files:
+After editing your configuration, apply the changes with:
 
 ```bash
 home-manager switch
 ```
 
-Most Home Manager changes will be applied after rebuilding.
-
-Some graphical components, such as Quickshell, may require a restart.
-
-Nix4P includes a Quickshell reload script:
+For Quickshell changes, use the included reload script:
 
 ```bash
 ~/.config/home-manager/scripts/quickshell-reload.sh
 ```
 
+Review changes before applying updates, especially if you have made your own modifications.
+
 ---
 
 # Updating Nix4P
 
-Download the latest changes:
+Enter your Home Manager directory:
 
 ```bash
 cd ~/.config/home-manager
+```
+
+Pull the latest changes:
+
+```bash
 git pull
 ```
 
-Apply the updates:
+Apply the updated configuration:
 
 ```bash
 home-manager switch
@@ -253,99 +288,66 @@ home-manager switch
 
 # Troubleshooting
 
-If something does not work after installation, check:
+### Hyprland configuration changes are not showing
 
-- Your username in `home.nix` matches your actual user.
-- Your NixOS and Home Manager versions are compatible.
-- Your channels are updated.
-- You rebuilt Home Manager after making changes.
-- You are using the intended branch when cloning or updating the repository.
-
-For Quickshell changes, restart Quickshell or use the reload script.
-
-For Hyprland configuration changes, reload Hyprland:
+Try reloading Hyprland:
 
 ```bash
 hyprctl reload
 ```
 
+### Quickshell changes are not showing
+
+Run the reload script:
+
+```bash
+~/.config/home-manager/scripts/quickshell-reload.sh
+```
+
+### Home Manager build fails
+
+Check the error output carefully. A typo or incorrect package name in a Nix file can prevent the configuration from building.
+
 ---
 
 # Keyboard Shortcuts
 
-Nix4P includes a built-in keyboard shortcut cheat sheet accessible from the Quickshell interface.
+Nix4P includes a keyboard shortcut reference panel.
 
-The panel lists commonly used shortcuts for applications, window management, workspaces, and system actions.
-
-The displayed cheat sheet is located in:
+Review the available shortcuts in:
 
 ```text
 quickshell/panels/KeybindsPanel.qml
 ```
 
-The actual keyboard bindings are defined in:
+The actual Hyprland bindings are configured in:
 
 ```text
 modules/bindings.lua
 ```
 
-If you change a shortcut, remember to update the cheat sheet as well.
-
 ---
 
 # First Steps
 
-If you're new to NixOS or Hyprland, don't try to customize everything at once.
+Once Nix4P is installed:
 
-Start small.
-
-Try changing:
-
-- Your wallpaper
-- A keyboard shortcut
-- Your terminal settings
-- The Quickshell top bar
-- Installed packages
-
-After each change:
-
-```bash
-home-manager switch
-```
-
-Learning one piece at a time is the easiest way to understand how everything fits together.
+1. Check your username in `home.nix`.
+2. Review the keyboard shortcuts.
+3. Customize your wallpaper.
+4. Explore the Quickshell panels and widgets.
+5. Adjust packages and settings to your liking.
 
 ---
 
 # Philosophy
 
-Nix4P is intentionally simple.
+Nix4P is meant to be a starting point, not a finished desktop product.
 
-It isn't meant to be a complete desktop environment or a framework.
-
-It's a foundation.
-
-Something you can read, understand, modify, and gradually turn into your own desktop.
-
-Experiment.
-
-Break things.
-
-Learn from them.
-
-Most importantly...
-
-Have fun.
+Keep what you like, change what you don't, and make it your own.
 
 ---
 
 # Acknowledgements
 
-A sincere thank you to the developers and communities behind:
-
-- NixOS
-- Home Manager
-- Hyprland
-- Quickshell
-
-Their work made this project possible.
+Thanks to the NixOS, Hyprland, Quickshell, and Home Manager communities for their excellent work and documentation.

@@ -4,11 +4,8 @@
   ####################################################################
   # Nix4P Reference System Configuration
   #
-  # This is the system-level configuration used alongside the
-  # Nix4P Home Manager configuration.
-  #
-  # It is included as a reference and backup. Most desktop
-  # customization lives in Home Manager.
+  # System-level configuration used alongside Nix4P Home Manager.
+  # Hardware-specific settings belong in hardware-configuration.nix.
   ####################################################################
 
   imports = [
@@ -34,7 +31,6 @@
   ####################################################
 
   time.timeZone = "America/Chicago";
-
   i18n.defaultLocale = "en_US.UTF-8";
 
   i18n.extraLocaleSettings = {
@@ -67,6 +63,20 @@
 
   services.displayManager.sddm.enable = true;
 
+  # Optional: disable the SDDM Wayland greeter if needed.
+  # services.displayManager.sddm.wayland.enable = false;
+
+  services.displayManager.sddm.settings = {
+    General = {
+      GreeterEnvironment =
+        "QT_WAYLAND_SHELL_INTEGRATION=layer-shell,QT_SCALE_FACTOR=1.2";
+    };
+
+    Wayland = {
+      EnableHiDPI = true;
+    };
+  };
+
   services.desktopManager.plasma6.enable = true;
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
@@ -75,9 +85,6 @@
 
   ####################################################
   # Hyprland
-  #
-  # The desktop itself is configured through
-  # Home Manager.
   ####################################################
 
   programs.hyprland = {
@@ -132,9 +139,9 @@
   # User
   ####################################################
 
-  users.users.highv = {
+  users.users.user = {
     isNormalUser = true;
-    description = "highv";
+    description = "user";
 
     extraGroups = [
       "networkmanager"
@@ -172,6 +179,7 @@
     unzip
     unrar
     wget
+    caligula
 
     # Terminal / Shell
     oh-my-zsh
@@ -213,7 +221,7 @@
     qalculate-qt
 
     # Wine
-    wineWowPackages.minimal
+    winePackages.unstable
     wineWowPackages.yabridge
     winetricks
 
